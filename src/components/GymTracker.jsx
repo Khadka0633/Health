@@ -144,7 +144,7 @@ export default function GymTracker() {
                     ? 'bg-gold text-navy font-bold'
                     : isToday
                     ? 'border-2 border-gold/60 text-white'
-                    : isSat || isSun
+                    : isSat
                     ? 'text-white/20'
                     : isFuture
                     ? 'text-white/15'

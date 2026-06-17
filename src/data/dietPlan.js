@@ -1,20 +1,22 @@
+import { estimateMeal } from './nutritionEstimates.js'
+
 // Fixed elements
 export const FIXED_BREAKFAST = 'Chickpeas (boiled) + 1 boiled egg'
 
 export const OFFICE_MEAL = {
-  Sunday: 'Rice, daal, salad + aloo-bhindi (okra) tarkari',
+  Sunday: 'Rice, daal, salad + aloo bhindi tarkari',
   Monday: 'Rice, daal, salad + saag, red beans (rajma), aloo tarkari',
-  Tuesday: 'Rice, daal, salad + aloo-gobi tarkari',
-  Wednesday: 'Rice, daal, salad + aloo-lauka tarkari',
-  Thursday: 'Rice, daal, salad + fried aloo',
+  Tuesday: 'Rice, daal, salad + aloo gobi tarkari',
+  Wednesday: 'Rice, daal, salad + aloo lauka tarkari',
+  Thursday: 'Rice, daal, salad + fried potato',
   Friday: 'Rice, daal, salad + chicken gravy'
 }
 
 export const SATURDAY_HOME_MEAL = {
   1: 'Rice, daal, salad + bodi tarkari',
-  2: 'Rice, daal, salad + cauliflower-potato tarkari',
+  2: 'Rice, daal, salad + aloo gobi tarkari',
   3: 'Rice, daal, salad + mustard greens (rayo ko saag)',
-  4: 'Rice, daal, salad + aloo-bhindi (okra) tarkari'
+  4: 'Rice, daal, salad + aloo bhindi tarkari'
 }
 
 const PRE_BOXING = [
@@ -36,43 +38,48 @@ const POST_BOXING = [
 const DINNER = {
   1: {
     Sunday:    'Rice, moong daal, bodi tarkari',
-    Monday:    'Rice, masoor daal, bhindi-aloo tarkari',
-    Tuesday:   'Rice, kalo daal (small portion), simi-aloo tarkari + chicken (small portion)',
+    Monday:    'Rice, masoor daal, bhindi aloo tarkari',
+    Tuesday:   'Rice, kalo daal (small portion), simi aloo tarkari + chicken (small portion)',
     Wednesday: 'Rice, moong daal, mustard greens (rayo ko saag)',
     Thursday:  'Rice, masoor daal, lauka tarkari + grilled fish (small portion)',
-    Friday:    'Rice, moong daal, aloo-palak + side salad',
+    Friday:    'Rice, moong daal, aloo palak tarkari + side salad',
     Saturday:  'Light dinner: 1-2 roti or 1/2 cup rice, moong daal, saag + cucumber-tomato salad'
   },
   2: {
-    Sunday:    'Rice, masoor daal, cauliflower-potato tarkari',
-    Monday:    'Rice, moong daal, simi-aloo tarkari + grilled fish (small portion)',
-    Tuesday:   'Rice, masoor daal, bhindi-aloo tarkari',
+    Sunday:    'Rice, masoor daal, aloo gobi tarkari',
+    Monday:    'Rice, moong daal, simi aloo tarkari + grilled fish (small portion)',
+    Tuesday:   'Rice, masoor daal, bhindi aloo tarkari',
     Wednesday: 'Rice, kalo daal (small portion), iskus tarkari',
-    Thursday:  'Rice, moong daal, aloo-palak + chicken (small portion)',
+    Thursday:  'Rice, moong daal, aloo palak tarkari + chicken (small portion)',
     Friday:    'Rice, masoor daal, bodi tarkari + side salad',
     Saturday:  'Light dinner: 1-2 roti or 1/2 cup rice, masoor daal, saag + cucumber-tomato salad'
   },
   3: {
     Sunday:    'Rice, moong daal, iskus tarkari',
     Monday:    'Rice, masoor daal, mustard greens (rayo ko saag) + chicken (small portion)',
-    Tuesday:   'Rice, moong daal, bhindi-aloo tarkari',
-    Wednesday: 'Rice, masoor daal, simi-aloo tarkari',
+    Tuesday:   'Rice, moong daal, bhindi aloo tarkari',
+    Wednesday: 'Rice, masoor daal, simi aloo tarkari',
     Thursday:  'Rice, kalo daal (small portion), bodi tarkari + grilled fish (small portion)',
-    Friday:    'Rice, moong daal, cauliflower-potato tarkari + side salad',
-    Saturday:  'Light dinner: 1-2 roti or 1/2 cup rice, masoor daal, cauliflower (light) + cucumber-tomato salad'
+    Friday:    'Rice, moong daal, aloo gobi tarkari + side salad',
+    Saturday:  'Light dinner: 1-2 roti or 1/2 cup rice, masoor daal, gobi tarkari (light) + cucumber-tomato salad'
   },
   4: {
-    Sunday:    'Rice, masoor daal, aloo-palak',
-    Monday:    'Rice, moong daal, bhindi-aloo tarkari + grilled fish (small portion)',
+    Sunday:    'Rice, masoor daal, aloo palak tarkari',
+    Monday:    'Rice, moong daal, bhindi aloo tarkari + grilled fish (small portion)',
     Tuesday:   'Rice, masoor daal, iskus tarkari',
-    Wednesday: 'Rice, moong daal, simi-aloo tarkari + chicken (small portion)',
-    Thursday:  'Rice, kalo daal (small portion), cauliflower-potato tarkari',
+    Wednesday: 'Rice, moong daal, simi aloo tarkari + chicken (small portion)',
+    Thursday:  'Rice, kalo daal (small portion), aloo gobi tarkari',
     Friday:    'Rice, masoor daal, bodi tarkari + side salad',
-    Saturday:  'Light dinner: 1-2 roti or 1/2 cup rice, moong daal, lauka (light) + cucumber-tomato salad'
+    Saturday:  'Light dinner: 1-2 roti or 1/2 cup rice, moong daal, lauka tarkari (light) + cucumber-tomato salad'
   }
 }
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+// Helper: build a slot object with auto-estimated calories/protein attached
+function slot(key, label, value) {
+  return { key, label, value, ...estimateMeal(value) }
+}
 
 // Build full 4-week structure
 export function getDietPlan() {
@@ -85,19 +92,19 @@ export function getDietPlan() {
         isSaturday,
         slots: isSaturday
           ? [
-              { key: 'mainMeal', label: '10-11 AM (Home, main meal)', value: SATURDAY_HOME_MEAL[week] },
-              { key: 'snack', label: 'Through day (if hungry)', value: 'Light: cucumber, fruit (apple/guava/pomegranate), lemon water' },
-              { key: 'training', label: '5-6:30 PM', value: 'Rest day - no training' },
-              { key: 'recovery', label: 'Post-training', value: '-' },
-              { key: 'dinner', label: '8-9 PM (Dinner)', value: DINNER[week][day] }
+              slot('mainMeal', '10-11 AM (Home, main meal)', SATURDAY_HOME_MEAL[week]),
+              slot('snack', 'Through day (if hungry)', 'Light: cucumber, fruit (apple/guava/pomegranate), lemon water'),
+              slot('training', '5-6:30 PM', 'Rest day - no training'),
+              slot('recovery', 'Post-training', '-'),
+              slot('dinner', '8-9 PM (Dinner)', DINNER[week][day])
             ]
           : [
-              { key: 'breakfast', label: '7:30-8:00 AM', value: FIXED_BREAKFAST },
-              { key: 'office', label: '9:40 AM (Office)', value: OFFICE_MEAL[day] },
-              { key: 'preBoxing', label: '3:30 PM (Pre-boxing)', value: PRE_BOXING[(idx + week - 1) % PRE_BOXING.length] },
-              { key: 'training', label: '5-6:30 PM', value: 'Boxing' },
-              { key: 'recovery', label: '6:30 PM (Recovery)', value: POST_BOXING[(idx + week - 1) % POST_BOXING.length] },
-              { key: 'dinner', label: '8-9 PM (Dinner)', value: DINNER[week][day] }
+              slot('breakfast', '7:30-8:00 AM', FIXED_BREAKFAST),
+              slot('office', '9:40 AM (Office)', OFFICE_MEAL[day]),
+              slot('preBoxing', '3:30 PM (Pre-boxing)', PRE_BOXING[(idx + week - 1) % PRE_BOXING.length]),
+              slot('training', '5-6:30 PM', 'Boxing'),
+              slot('recovery', '6:30 PM (Recovery)', POST_BOXING[(idx + week - 1) % POST_BOXING.length]),
+              slot('dinner', '8-9 PM (Dinner)', DINNER[week][day])
             ]
       }
     })

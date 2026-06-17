@@ -1,15 +1,16 @@
-import { HashRouter, Routes, Route, NavLink } from 'react-router-dom'
+import { HashRouter, Routes, Route, NavLink, useLocation } from 'react-router-dom'
+import { useState } from 'react'
 import DietPlan from './components/DietPlan.jsx'
 import WeightTracker from './components/WeightTracker.jsx'
 import GymTracker from './components/GymTracker.jsx'
 import Settings from './components/Settings.jsx'
 import BackupReminder from './components/BackupReminder.jsx'
+import Tools from './components/Tools.jsx'
 
 const navItems = [
   { to: '/', label: 'Diet', icon: IconFood },
   { to: '/weight', label: 'Weight', icon: IconScale },
   { to: '/gym', label: 'Gym', icon: IconDumbbell },
-  { to: '/settings', label: 'Settings', icon: IconSettings }
 ]
 
 export default function App() {
@@ -29,27 +30,29 @@ export default function App() {
             <Route path="/weight" element={<WeightTracker />} />
             <Route path="/gym" element={<GymTracker />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/tools" element={<Tools />} />
           </Routes>
         </main>
 
-        <nav className="fixed bottom-0 left-0 right-0 bg-navy-light border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
-          <div className="flex justify-around items-center h-16">
-            {navItems.map(({ to, label, icon: Icon }) => (
-              <NavLink
-                key={to}
-                to={to}
-                className={({ isActive }) =>
-                  `flex flex-col items-center justify-center gap-1 px-4 py-1 rounded-lg transition-colors ${
-                    isActive ? 'text-gold' : 'text-white/50'
-                  }`
-                }
-              >
-                <Icon className="w-6 h-6" />
-                <span className="text-[11px] font-condensed tracking-wide">{label}</span>
-              </NavLink>
-            ))}
-          </div>
-        </nav>
+     <nav className="fixed bottom-0 left-0 right-0 bg-navy-light border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
+  <div className="flex justify-around items-center h-16">
+    {navItems.map(({ to, label, icon: Icon }) => (
+      <NavLink
+        key={to}
+        to={to}
+        className={({ isActive }) =>
+          `flex flex-col items-center justify-center gap-1 px-4 py-1 rounded-lg transition-colors ${
+            isActive ? 'text-gold' : 'text-white/50'
+          }`
+        }
+      >
+        <Icon className="w-6 h-6" />
+        <span className="text-[11px] font-condensed tracking-wide">{label}</span>
+      </NavLink>
+    ))}
+    <HamburgerMenu />
+  </div>
+</nav>
       </div>
     </HashRouter>
   )
@@ -90,5 +93,37 @@ function IconSettings(props) {
       <circle cx="12" cy="12" r="3" />
       <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
     </svg>
+  )
+}
+
+
+function HamburgerMenu() {
+  const [open, setOpen] = useState(false)
+  const location = useLocation()
+  const isActive = location.pathname === '/tools' || location.pathname === '/settings'
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className={`flex flex-col items-center justify-center gap-1 px-4 py-1 rounded-lg transition-colors ${
+          isActive ? 'text-gold' : 'text-white/50'
+        }`}
+      >
+        <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+        <span className="text-[11px] font-condensed tracking-wide">More</span>
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+          <div className="absolute bottom-full right-0 mb-2 w-40 bg-navy-light border border-white/10 rounded-lg shadow-lg overflow-hidden z-20">
+            <NavLink to="/tools" onClick={() => setOpen(false)} className="block px-4 py-2.5 text-sm text-white/80 hover:bg-white/5">Tools</NavLink>
+            <NavLink to="/settings" onClick={() => setOpen(false)} className="block px-4 py-2.5 text-sm text-white/80 hover:bg-white/5">Settings</NavLink>
+          </div>
+        </>
+      )}
+    </div>
   )
 }
